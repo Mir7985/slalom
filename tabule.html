@@ -6,8 +6,8 @@
     <title>Slalom - Živé Výsledky</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap');
-        
+        @import url('https://docs.google.com/spreadsheets/d/1IHH-gcUPmicjCOSkUn9FFw1tFnBx45Mjga69GBHInoo/edit?gid=927405186#gid=927405186');
+
         body {
             background-color: #0f172a;
             color: #f8fafc;
@@ -21,10 +21,10 @@
 
         .table-container {
             width: 100%;
-            flex: 1; /* Pružné natažení na zbytek výšky obrazovky */
+            flex: 1;
             overflow-y: auto;
-            overflow-x: auto; /* Povolí vodorovné posouvání na mobilu */
-            -webkit-overflow-scrolling: touch; /* Plynulejší posouvání na iOS */
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             font-family: 'Roboto Mono', monospace;
         }
 
@@ -39,19 +39,43 @@
         }
 
         th {
-            text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;
-            color: #94a3b8; padding: 16px; text-align: left; white-space: nowrap;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            padding: 16px;
+            text-align: left;
+            white-space: nowrap;
         }
 
         td {
-            padding: 16px; border-bottom: 1px solid #334155; font-size: 1.15rem; 
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+            font-size: 1.15rem;
         }
 
         tbody tr:nth-child(even) { background-color: #1e293b; }
         tbody tr:hover { background-color: #334155; }
 
-        .rank-col { color: #facc15; font-weight: bold; font-size: 1.4rem; text-align: center; }
-        
+        .rank-col {
+            color: #facc15;
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        .lap-badge-1 {
+            background-color: rgba(30, 58, 138, 0.8);
+            color: #bfdbfe;
+            border: 1px solid rgba(29, 78, 216, 0.5);
+        }
+
+        .lap-badge-2 {
+            background-color: rgba(6, 78, 59, 0.8);
+            color: #a7f3d0;
+            border: 1px solid rgba(4, 120, 87, 0.5);
+        }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
@@ -63,7 +87,6 @@
             .rank-col { font-size: 1.1rem; }
         }
 
-        /* Focus pro editovatelný nadpis */
         [contenteditable="true"]:focus {
             outline: none;
             background-color: rgba(255, 255, 255, 0.1);
@@ -79,18 +102,33 @@
             <h1 id="race-title" contenteditable="true" class="text-xl md:text-3xl font-bold tracking-widest text-white uppercase transition-colors hover:bg-white/10 cursor-text px-2 -ml-2 rounded">Slalom Výsledky</h1>
             <div id="race-date" class="text-slate-400 text-xs md:text-sm font-semibold tracking-wide mt-1 ml-1"></div>
         </div>
-        
-        <div class="flex flex-wrap justify-center items-center gap-3 md:gap-4">
-            <button id="autoplay-btn" onclick="toggleAutoPlay()" class="flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white">
-    <span id="autoplay-icon">⏸</span>
-    <span id="autoplay-text">AUTO-TV: VYPNUTO</span>
-</button>
-            <button onclick="toggleFullScreen()" class="flex items-center gap-2 bg-slate-800 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white hover:bg-slate-700">
+
+        <div class="flex flex-wrap justify-center items-center gap-2 md:gap-3">
+            <input
+                id="search-input"
+                type="search"
+                placeholder="Hledat st.č. / posádku..."
+                oninput="renderTable()"
+                class="bg-slate-800 text-slate-100 placeholder-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm w-44 md:w-52 focus:outline-none focus:border-blue-500"
+            >
+
+            <button id="refresh-btn" type="button" onclick="fetchResults(true)" class="flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white hover:bg-slate-700">
+                <span>↻</span>
+                <span>OBNOVIT</span>
+            </button>
+
+            <button id="autoplay-btn" type="button" onclick="toggleAutoPlay()" class="flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white">
+                <span id="autoplay-icon">⏸</span>
+                <span id="autoplay-text">AUTO-TV: VYPNUTO</span>
+            </button>
+
+            <button type="button" onclick="toggleFullScreen()" class="flex items-center gap-2 bg-slate-800 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white hover:bg-slate-700">
                 <span>⛶</span>
                 <span>FULLSCREEN</span>
             </button>
+
             <span id="last-update" class="text-gray-400 text-xs md:text-sm hidden md:inline">Načítám...</span>
-            
+
             <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-slate-700">
                 <div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 animate-pulse" id="status-dot"></div>
                 <span class="text-xs md:text-sm font-bold tracking-wider" id="status-text">LIVE</span>
@@ -99,7 +137,6 @@
     </header>
 
     <div class="bg-slate-900 border-b border-slate-800 w-full shrink-0 z-10 shadow-md">
-        <!-- Vodorovné scrollování pro dotykové televize/mobily -->
         <div id="category-tabs" class="flex overflow-x-auto py-3 md:py-4 px-3 md:px-4 gap-2 md:gap-3 items-center w-full scrollbar-hide" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
             <span class="text-slate-500 text-sm italic">Hledám kategorie v datech...</span>
         </div>
@@ -107,8 +144,7 @@
 
     <div class="table-container">
         <table>
-            <thead id="table-head">
-            </thead>
+            <thead id="table-head"></thead>
             <tbody id="table-body">
                 <tr><td class="text-center py-20 text-xl text-gray-500">Čekám na spojení a první data...</td></tr>
             </tbody>
@@ -116,134 +152,166 @@
     </div>
 
     <script>
-        // === ZDE VLOŽTE SVOJI NOVOU GOOGLE SCRIPT URL ===
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwA_LHsjORNhd9mueGP_H_mp5RHHGK1EMpbs00xy-i3UkfIW_SwABAbUHNxAx3J3g3s/exec'; 
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwA_LHsjORNhd9mueGP_H_mp5RHHGK1EMpbs00xy-i3UkfIW_SwABAbUHNxAx3J3g3s/exec';
 
-        const FETCH_INTERVAL = 10000; 
-        const AUTOPLAY_INTERVAL = 10000; 
-        
+        const FETCH_INTERVAL = 10000;
+        const AUTOPLAY_INTERVAL = 10000;
+
         let allData = [];
         let headers = [];
         let categories = [];
         let currentCategory = 'Vše';
         let categoryColumnIndex = -1;
-        
-       let isAutoPlay = false;
-        let autoPlayTimer = null;
 
-        async function fetchResults() {
+        let isAutoPlay = false;
+        let autoPlayTimer = null;
+        let isFetching = false;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
+        }
+
+        function normalizeText(value) {
+            return String(value ?? '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function isNonCompetingStatus(value) {
+            const s = normalizeText(value);
+            if (!s || s === '-') return true;
+            return ['ceka', 'dnf', 'dns', 'dsq', 'nedokoncil', 'nenastoupil', 'diskvalifikovan'].some(k => s.includes(k));
+        }
+
+        async function fetchResults(manual = false) {
+            if (isFetching) return;
+            isFetching = true;
+
             if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('http')) {
                 document.getElementById('table-body').innerHTML = `<tr><td colspan="100%" class="text-center py-20 text-red-500 font-bold text-xl">CHYBA: Zadejte prosím URL adresu vašeho Google Apps Scriptu do kódu!</td></tr>`;
                 document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-red-500';
                 document.getElementById('last-update').textContent = 'Chybí URL adresa';
                 document.getElementById('last-update').classList.remove('hidden');
+                isFetching = false;
                 return;
             }
 
             try {
-                const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getResults`);
+                const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+                const url = `${GOOGLE_SCRIPT_URL}${sep}action=getResults&_=${Date.now()}`;
+                const response = await fetch(url, { cache: 'no-store' });
                 const data = await response.json();
-                
-                if (data.error) throw new Error(data.error);
-                if (!data || data.length === 0) return;
 
-                headers = data[0];
-                allData = data.slice(1).filter(row => row[0] && row[0] !== ''); 
+                if (data.error) throw new Error(data.error);
+                if (!Array.isArray(data) || data.length === 0) return;
+
+                headers = data[0].map(h => String(h ?? ''));
+                allData = data.slice(1).filter(row => Array.isArray(row) && row.some(cell => String(cell ?? '').trim() !== ''));
 
                 categoryColumnIndex = headers.findIndex(h => {
-                    const hLow = h.toLowerCase().trim();
-                    return hLow === 'kategorie' || hLow === 'kat.' || hLow === 'kat' || hLow === 'category';
+                    const hLow = normalizeText(h);
+                    return ['kategorie', 'kat.', 'kat', 'category'].includes(hLow);
                 });
 
                 if (categoryColumnIndex !== -1) {
-                    // Najdeme indexy sloupců, ve kterých se objevují výsledky (čas, pen, trest, výsledek, celkem, kolo)
                     const dataColIndices = headers.reduce((acc, h, i) => {
-                        const l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                        if (l.includes('cas') || l.includes('pen') || l.includes('trest') || l.includes('vysledek') || l.includes('celkem') || l.includes('kolo')) {
+                        const l = normalizeText(h);
+                        if (['cas', 'pen', 'trest', 'vysledek', 'celkem', 'kolo'].some(k => l.includes(k))) {
                             acc.push(i);
                         }
                         return acc;
                     }, []);
 
-                    // Vyfiltrujeme kategorie POUZE z těch řádků, kde už je zapsaný nějaký výsledek (není to prázdné a není to pomlčka)
-                    const rawCategories = allData.filter(row => {
-                        return dataColIndices.some(i => {
-                            let val = row[i];
-                            return val !== undefined && val !== null && val.toString().trim() !== '' && val.toString().trim() !== '-';
-                        });
-                    }).map(row => row[categoryColumnIndex]).filter(c => c && c.trim() !== '');
+                    const activeRows = dataColIndices.length > 0
+                        ? allData.filter(row => dataColIndices.some(i => {
+                            const val = String(row[i] ?? '').trim();
+                            return val !== '' && val !== '-';
+                        }))
+                        : allData;
 
-                    const uniqueCats = [...new Set(rawCategories)];
-                    
-                    let newCategories = [...uniqueCats];
+                    const uniqueCats = [...new Set(
+                        activeRows
+                            .map(row => String(row[categoryColumnIndex] ?? '').trim())
+                            .filter(Boolean)
+                    )];
+
                     const baseTypes = ['R2', 'R4', 'R6', 'C1', 'C2', 'K1', 'SUP'];
-                    let virtualCats = [];
-                    
-                    baseTypes.forEach(type => {
-                        const matchingCats = uniqueCats.filter(c => c.toUpperCase().includes(type));
-                        if (matchingCats.length > 1) {
-                            virtualCats.push(`Vše ${type}`);
-                        }
-                    });
-                    
-                    if (virtualCats.length > 0) {
-                        newCategories = [...virtualCats, ...newCategories];
-                    }
+                    const virtualCats = baseTypes.filter(type =>
+                        uniqueCats.filter(c => c.toUpperCase().includes(type)).length > 1
+                    ).map(type => `Vše ${type}`);
+
+                    const newCategories = [...virtualCats, ...uniqueCats];
 
                     if (JSON.stringify(categories) !== JSON.stringify(newCategories)) {
                         categories = newCategories;
-                        renderCategoryTabs();
-                        
-                        if (!categories.includes(currentCategory) && categories.length > 0) {
+                        if (categories.length > 0 && !categories.includes(currentCategory)) {
                             currentCategory = categories[0];
                         }
+                        renderCategoryTabs();
                     }
+                } else {
+                    categories = [];
+                    document.getElementById('category-tabs').innerHTML = `<span class="text-slate-400 text-sm">Zobrazuji všechna data (sloupec kategorie nenalezen)</span>`;
                 }
 
                 renderTable();
-                
-                const now = new Date();
-                document.getElementById('last-update').textContent = `Akt. ${now.toLocaleTimeString('cs-CZ')}`;
-                const dot = document.getElementById('status-dot');
-                dot.classList.replace('bg-red-500', 'bg-green-500');
-                dot.classList.replace('bg-yellow-500', 'bg-green-500'); 
-                setTimeout(() => dot.classList.replace('bg-green-500', 'bg-red-500'), 1000);
 
+                const now = new Date();
+                const updateEl = document.getElementById('last-update');
+                updateEl.textContent = `Akt. ${now.toLocaleTimeString('cs-CZ')}`;
+                if (manual) updateEl.classList.remove('hidden');
+
+                const dot = document.getElementById('status-dot');
+                dot.className = 'w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-emerald-500';
+                document.getElementById('status-text').textContent = 'LIVE';
+                setTimeout(() => {
+                    dot.className = 'w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 animate-pulse';
+                }, 1200);
             } catch (error) {
-                console.error("Chyba:", error);
-                document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-yellow-500';
+                console.error('Chyba načítání:', error);
+                document.getElementById('status-dot').className = 'w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-amber-500';
+                document.getElementById('status-text').textContent = 'CHYBA';
+            } finally {
+                isFetching = false;
             }
         }
 
         function renderCategoryTabs() {
             const container = document.getElementById('category-tabs');
-            let html = '';
-            
-            categories.forEach(cat => {
+            if (categories.length === 0) return;
+
+            container.innerHTML = categories.map(cat => {
                 const isActive = cat === currentCategory;
-                let activeClasses = '';
+                let activeClasses = 'bg-slate-800 text-slate-300 hover:bg-slate-700';
                 if (isActive) {
-                    if (cat.startsWith('Vše ')) {
-                        activeClasses = 'bg-amber-600 text-white shadow-md shadow-amber-900/50 scale-105';
-                    } else {
-                        activeClasses = 'bg-blue-600 text-white shadow-md shadow-blue-900/50 scale-105';
-                    }
-                } else {
-                    activeClasses = 'bg-slate-800 text-slate-300 hover:bg-slate-700';
+                    activeClasses = cat.startsWith('Vše ')
+                        ? 'bg-amber-600 text-white shadow-md shadow-amber-900/50 scale-105'
+                        : 'bg-blue-600 text-white shadow-md shadow-blue-900/50 scale-105';
                 }
-                
-                html += `<button onclick="selectCategory('${cat}')" class="px-4 md:px-5 py-1.5 md:py-2 rounded-full whitespace-nowrap font-bold text-xs md:text-sm transition-all duration-300 ${activeClasses}">${cat}</button>`;
+                return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-tab px-4 md:px-5 py-1.5 md:py-2 rounded-full whitespace-nowrap font-bold text-xs md:text-sm transition-all duration-300 ${activeClasses}">${escapeHtml(cat)}</button>`;
+            }).join('');
+
+            container.querySelectorAll('.cat-tab').forEach(btn => {
+                btn.addEventListener('click', () => selectCategory(btn.dataset.cat));
             });
-            
-            container.innerHTML = html;
         }
 
         function selectCategory(cat) {
             currentCategory = cat;
             renderCategoryTabs();
             renderTable();
-            
-            // Plynulé vycentrování aktivní kategorie (skvělé pro dotyk)
+
+            if (isAutoPlay) {
+                startAutoPlayTimer();
+            }
+
             setTimeout(() => {
                 const activeBtn = document.querySelector('#category-tabs button.scale-105');
                 if (activeBtn) {
@@ -257,7 +325,7 @@
             const btn = document.getElementById('autoplay-btn');
             const text = document.getElementById('autoplay-text');
             const icon = document.getElementById('autoplay-icon');
-            
+
             if (isAutoPlay) {
                 btn.className = 'flex items-center gap-2 bg-emerald-600/20 text-emerald-400 border border-emerald-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors';
                 text.textContent = 'AUTO-TV: ZAPNUTO';
@@ -275,266 +343,237 @@
             clearInterval(autoPlayTimer);
             autoPlayTimer = setInterval(() => {
                 if (categories.length > 1) {
-                    let currentIndex = categories.indexOf(currentCategory);
-                    let nextIndex = (currentIndex + 1) % categories.length;
+                    const currentIndex = categories.indexOf(currentCategory);
+                    const nextIndex = (currentIndex + 1) % categories.length;
                     selectCategory(categories[nextIndex]);
                 }
             }, AUTOPLAY_INTERVAL);
         }
 
+        function formatPenalties(rawText) {
+            const safe = escapeHtml(rawText);
+            const highlighted = safe.replace(/([^\s|]+)\s*([➔>\-:])\s*(\d+)\b/g, (_, p1, p2, p3) => {
+                if (p3 === '50') {
+                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-red-400 font-black text-base">50</strong></span>`;
+                }
+                if (p3 === '5') {
+                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-amber-400 font-black text-base">5</strong></span>`;
+                }
+                return `<span class="whitespace-nowrap">${p1} ${p2} ${p3}</span>`;
+            });
+
+            const lines = String(rawText).split(/\r?\n/).filter(l => l.trim() !== '');
+            const hasLap1 = /(1\.\s*kolo|1\.kolo|1\s*kolo)/i.test(rawText);
+            const hasLap2 = /(2\.\s*kolo|2\.kolo|2\s*kolo)/i.test(rawText);
+
+            if (lines.length <= 1 && hasLap1 && hasLap2) {
+                const m1 = rawText.match(/(?:1\.\s*kolo|1\.kolo|1\s*kolo)[:\s-]*(.*?)(?=(?:2\.\s*kolo|2\.kolo|2\s*kolo|$))/i);
+                const m2 = rawText.match(/(?:2\.\s*kolo|2\.kolo|2\s*kolo)[:\s-]*(.*)/i);
+                let out = '';
+                if (m1 && m1[1].trim()) {
+                    out += `<div class="text-blue-100 mb-2 flex items-start"><span class="lap-badge-1 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 mt-0.5 whitespace-nowrap">1. kolo</span><span class="opacity-90 whitespace-normal leading-relaxed">${escapeHtml(m1[1].trim())}</span></div>`;
+                }
+                if (m2 && m2[1].trim()) {
+                    out += `<div class="text-emerald-100 flex items-start"><span class="lap-badge-2 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 mt-0.5 whitespace-nowrap">2. kolo</span><span class="opacity-90 whitespace-normal leading-relaxed">${escapeHtml(m2[1].trim())}</span></div>`;
+                }
+                if (out) return out;
+            }
+
+            if (lines.length > 1) {
+                const built = lines.map((line, i) => {
+                    const badgeClass = i === 0 ? 'lap-badge-1 text-blue-100' : 'lap-badge-2 text-emerald-100';
+                    const label = i === 0 ? '1. kolo' : '2. kolo';
+                    const clean = line.replace(/(1\.\s*kolo|2\.\s*kolo|1\.kolo|2\.kolo|1\s*kolo|2\s*kolo)[:\s-]*/gi, '').trim();
+                    if (!clean) return '';
+                    return `<div class="${badgeClass.split(' ')[1]} mb-2 flex items-start"><span class="${badgeClass.split(' ')[0]} px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 mt-0.5 whitespace-nowrap">${label}</span><span class="opacity-90 whitespace-normal leading-relaxed">${escapeHtml(clean)}</span></div>`;
+                }).filter(Boolean).join('');
+                if (built) return built;
+            }
+
+            return `<div class="text-slate-300 whitespace-normal leading-relaxed">${highlighted}</div>`;
+        }
+
         function renderTable() {
             const thead = document.getElementById('table-head');
             const tbody = document.getElementById('table-body');
-            
-            let dataToShow = [...allData]; 
-            if (categoryColumnIndex !== -1) {
-               if (categories.length === 0) {
-    dataToShow = [...allData];
-}
-                } else if (currentCategory.startsWith('Vše ')) {
-                    
-                    const searchType = currentCategory.replace('Vše ', '');
-                    dataToShow = allData.filter(row => {
-                        const cat = row[categoryColumnIndex];
-                        return cat && cat.toUpperCase().includes(searchType);
-                    });
+            const searchQuery = normalizeText(document.getElementById('search-input')?.value || '');
+
+            let dataToShow = [...allData];
+
+            if (categoryColumnIndex !== -1 && categories.length > 0) {
+                if (currentCategory.startsWith('Vše ')) {
+                    const searchType = currentCategory.replace('Vše ', '').toUpperCase();
+                    dataToShow = dataToShow.filter(row => String(row[categoryColumnIndex] ?? '').toUpperCase().includes(searchType));
                 } else if (currentCategory !== 'Vše') {
-                    dataToShow = allData.filter(row => row[categoryColumnIndex] === currentCategory);
+                    dataToShow = dataToShow.filter(row => String(row[categoryColumnIndex] ?? '').trim() === currentCategory);
                 }
             }
 
-            let cas2Index = headers.findIndex(h => {
-                let l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (searchQuery) {
+                dataToShow = dataToShow.filter(row =>
+                    row.some(cell => normalizeText(cell).includes(searchQuery))
+                );
+            }
+
+            const cas2Index = headers.findIndex(h => {
+                const l = normalizeText(h);
                 return l.includes('cas 2') || l.includes('2. cas') || l.includes('2.cas');
             });
 
-            let hasRound2 = true; 
+            let hasRound2 = true;
             if (cas2Index !== -1 && dataToShow.length > 0) {
                 hasRound2 = dataToShow.some(row => {
-                    let val = row[cas2Index];
-                    if (val === undefined || val === null) return false;
-                    val = val.toString().trim();
+                    const val = String(row[cas2Index] ?? '').trim();
                     return val !== '' && val !== '-';
                 });
             }
 
-            const visibleColumns = headers.map((_, colIndex) => {
-                const headerText = headers[colIndex].toLowerCase();
-                const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                
-                if (headerNormalized.includes('poradi')) return false; 
-                
-                if (!hasRound2) {
-                    if (headerNormalized.includes('cas 2') || headerNormalized.includes('pen 2') || headerNormalized.includes('trest 2') || headerNormalized.includes('2.kolo') || headerNormalized.includes('2kolo') || headerNormalized.includes('2. kolo')) {
-                        return false;
-                    }
+            const visibleColumns = headers.map((header, colIndex) => {
+                const norm = normalizeText(header);
+                if (norm.includes('poradi')) return false;
+
+                if (!hasRound2 && ['cas 2', 'pen 2', 'trest 2', '2.kolo', '2kolo', '2. kolo'].some(k => norm.includes(k))) {
+                    return false;
                 }
 
                 if (dataToShow.length === 0) return true;
 
                 return dataToShow.some(row => {
-                    let val = row[colIndex];
-                    if (val === undefined || val === null) return false;
-                    val = val.toString().trim();
+                    const val = String(row[colIndex] ?? '').trim();
                     return val !== '' && val !== '-';
                 });
             });
 
-            let lastVisibleIndex = -1;
-            for (let i = headers.length - 1; i >= 0; i--) {
-                if (visibleColumns[i]) {
-                    lastVisibleIndex = i;
-                    break;
+            let penaltyColIndex = headers.findIndex(h => {
+                const norm = normalizeText(h);
+                return norm.includes('penalizace') || norm.includes('branky');
+            });
+
+            if (penaltyColIndex === -1) {
+                for (let i = headers.length - 1; i >= 0; i--) {
+                    if (visibleColumns[i]) {
+                        penaltyColIndex = i;
+                        break;
+                    }
                 }
             }
 
-            let sortIndex = headers.findIndex(h => {
-                let l = h.toLowerCase().trim();
-                return l === 'výsledek' || l === 'vysledek' || l === 'celkem' || l === 'konečný výsledek';
-            });
-            
+            let sortIndex = headers.findIndex(h => ['vysledek', 'celkem', 'konecny vysledek'].includes(normalizeText(h)));
             if (sortIndex === -1) {
                 sortIndex = headers.findIndex(h => {
-                    let l = h.toLowerCase().trim();
-                    return (l.includes('výsledek') || l.includes('vysledek') || l.includes('celkem')) && !l.includes('1') && !l.includes('2');
+                    const l = normalizeText(h);
+                    return (l.includes('vysledek') || l.includes('celkem')) && !l.includes('1') && !l.includes('2');
                 });
             }
 
             if (sortIndex !== -1) {
                 dataToShow.sort((a, b) => {
-                    let parse = (v) => {
-                        if (!v || v.toString().trim() === '') return Infinity; 
-                        let str = v.toString().toLowerCase();
-                        if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) return Infinity; 
-                        
+                    const parse = v => {
+                        const str = String(v ?? '').trim();
+                        if (isNonCompetingStatus(str)) return Infinity;
                         if (str.includes(':')) {
-                            let parts = str.split(':');
+                            const parts = str.split(':');
                             if (parts.length === 2) {
-                                let m = parseFloat(parts[0]) || 0;
-                                let s = parseFloat(parts[1].replace(',', '.')) || 0;
+                                const m = parseFloat(parts[0].replace(',', '.')) || 0;
+                                const s = parseFloat(parts[1].replace(',', '.')) || 0;
                                 return m * 60 + s;
                             }
                         }
-                        let num = parseFloat(str.replace(',', '.'));
-                        return isNaN(num) ? str : num; 
+                        const num = parseFloat(str.replace(',', '.'));
+                        return Number.isNaN(num) ? Infinity : num;
                     };
 
-                    let pA = parse(a[sortIndex]);
-                    let pB = parse(b[sortIndex]);
-
+                    const pA = parse(a[sortIndex]);
+                    const pB = parse(b[sortIndex]);
                     if (pA === pB) return 0;
-                    if (pA === Infinity) return 1;
-                    if (pB === Infinity) return -1;
                     return pA > pB ? 1 : -1;
                 });
             }
 
             let theadHTML = '<tr><th class="w-12 md:w-16 text-center text-yellow-500 font-bold">POŘ.</th>';
             headers.forEach((header, index) => {
-                if (!visibleColumns[index]) return; 
-                theadHTML += `<th>${header}</th>`;
+                if (visibleColumns[index]) {
+                    theadHTML += `<th>${escapeHtml(header)}</th>`;
+                }
             });
             theadHTML += '</tr>';
             thead.innerHTML = theadHTML;
 
-            let tbodyHTML = '';
-            let validRank = 1; 
-            
-            dataToShow.forEach((row, rowIndex) => {
-                tbodyHTML += '<tr>';
-                
-                let hasValidResult = true;
-                if (sortIndex !== -1) {
-                    let val = row[sortIndex];
-                    if (!val || val.toString().trim() === '') {
-                        hasValidResult = false;
-                    } else {
-                        let str = val.toString().toLowerCase();
-                        if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) {
-                            hasValidResult = false;
-                        }
+            let validRank = 1;
+            const tbodyHTML = dataToShow.map(row => {
+                const sortVal = sortIndex !== -1 ? row[sortIndex] : '';
+                const hasValidResult = sortIndex === -1 || !isNonCompetingStatus(sortVal);
+                const rankCell = hasValidResult
+                    ? `<td class="rank-col">${validRank++}.</td>`
+                    : `<td class="rank-col" style="color: #475569;">-</td>`;
+
+                const cellsHTML = headers.map((header, index) => {
+                    if (!visibleColumns[index]) return '';
+
+                    const rawVal = String(row[index] ?? '').trim();
+                    const displayText = rawVal !== '' ? rawVal : '-';
+                    const headerNorm = normalizeText(header);
+
+                    if (index === penaltyColIndex && displayText !== '-') {
+                        const cls = 'text-[0.85rem] md:text-[0.95rem] leading-relaxed min-w-[260px] sm:min-w-[350px] md:min-w-[450px] xl:min-w-[500px] whitespace-normal';
+                        return `<td class="${cls}">${formatPenalties(displayText)}</td>`;
                     }
-                }
 
-                if (hasValidResult) {
-                    tbodyHTML += `<td class="rank-col">${validRank}.</td>`;
-                    validRank++;
-                } else {
-                    tbodyHTML += `<td class="rank-col" style="color: #475569;">-</td>`;
-                }
-                
-                row.forEach((cell, index) => {
-                    if (!visibleColumns[index]) return; 
-
-                    const headerText = headers[index].toLowerCase();
-                    const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                    let classNames = 'whitespace-nowrap '; 
-                    let displayCell = cell !== '' ? cell : '-';
-
-                    if (headerNormalized.includes('penalizace') || index === lastVisibleIndex) {
-                        classNames = 'text-[0.85rem] md:text-[0.95rem] leading-relaxed min-w-[260px] sm:min-w-[350px] md:min-w-[450px] xl:min-w-[500px] whitespace-normal ';
-                        
-                        if (typeof displayCell === 'string' && displayCell !== '-') {
-                            
-                            displayCell = displayCell.replace(/([^\s|]+)\s*([➔>\-:])\s*(\d+)\b/g, function(match, p1, p2, p3) {
-                                if (p3 === '50') {
-                                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-red-400 font-black drop-shadow-sm text-base">50</strong></span>`;
-                                } else if (p3 === '5') {
-                                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-amber-400 font-black drop-shadow-sm text-base">5</strong></span>`;
-                                } else {
-                                    return `<span class="whitespace-nowrap">${p1} ${p2} ${p3}</span>`;
-                                }
-                            });
-
-                            let lines = displayCell.split('\n');
-                            
-                            if (lines.length === 1 && /(1\.\s*kolo|1\.kolo|1\s*kolo)/i.test(displayCell) && /(2\.\s*kolo|2\.kolo|2\s*kolo)/i.test(displayCell)) {
-                                displayCell = displayCell
-                                    .replace(/(1\.\s*kolo|1\.kolo|1\s*kolo)[:\s-]*(.*?)(?=(2\.\s*kolo|2\.kolo|2\s*kolo|$))/gi, '<div class="text-blue-100 mb-2 flex items-start"><span class="bg-blue-900/80 text-blue-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-blue-700/50 mt-0.5 whitespace-nowrap">1. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>')
-                                    .replace(/(2\.\s*kolo|2\.kolo|2\s*kolo)[:\s-]*(.*)/gi, '<div class="text-emerald-100 flex items-start"><span class="bg-emerald-900/80 text-emerald-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-emerald-700/50 mt-0.5 whitespace-nowrap">2. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>');
-                            } else if (lines.length > 1) {
-                                let newDisplayCell = '';
-                                lines.forEach((line, i) => {
-                                    if (line.trim() !== '') {
-                                         let koloText = i === 0 ? "1. kolo" : "2. kolo";
-                                         let koloColor = i === 0 ? "blue" : "emerald";
-                                         let cleanLine = line.replace(/(1\.\s*kolo|2\.\s*kolo|1\.kolo|2\.kolo|1\s*kolo|2\s*kolo)[:\s-]*/gi, '').trim();
-                                         if(cleanLine !== "") {
-                                            newDisplayCell += `<div class="text-${koloColor}-100 mb-2 flex items-start"><span class="bg-${koloColor}-900/80 text-${koloColor}-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-${koloColor}-700/50 mt-0.5 whitespace-nowrap">${koloText}</span> <span class="opacity-90 whitespace-normal leading-relaxed">${cleanLine}</span></div>`;
-                                         }
-                                    }
-                                });
-                                displayCell = newDisplayCell !== '' ? newDisplayCell : displayCell;
-                            } else {
-                                displayCell = `<div class="text-slate-300 whitespace-normal leading-relaxed">${displayCell}</div>`;
-                            }
-                        }
-                   } else {
-                        if (typeof displayCell === 'string' && displayCell.includes('Čeká')) {
+                    let classNames = 'whitespace-nowrap ';
+                    if (normalizeText(displayText).includes('ceka')) {
                         classNames += 'text-amber-500 ';
-                    } else if (headerText.includes('st.') || headerText.includes('číslo') || headerText.includes('bib')) {
+                    } else if (['st.', 'cislo', 'bib'].some(k => headerNorm.includes(k))) {
                         classNames += 'text-blue-400 font-bold text-center ';
-    
-    // === NOVÁ ČÁST PRO ZMĚNU BARVY POSÁDKY ===
-                } else if (headerText.includes('posádka') || headerText.includes('posadka') || headerText.includes('jméno') || headerText.includes('jmeno')) {
-        // Třída text-orange-400 změní barvu na oranžovou. 
-        // Můžete přepsat na jinou, např. text-cyan-400 (světle modrá), text-pink-400 (růžová) atd.
-                    classNames += 'text-green-400 font-bold tracking-wide '; 
-    // =========================================
+                    } else if (['posadka', 'jmeno'].some(k => headerNorm.includes(k))) {
+                        classNames += 'text-green-400 font-bold tracking-wide ';
+                    } else if (index === sortIndex) {
+                        classNames += 'text-emerald-400 font-bold text-xl md:text-2xl ';
+                    }
 
-    } else if (index === sortIndex) {
-        classNames += 'text-emerald-400 font-bold text-xl md:text-2xl ';
-    }
-}
+                    return `<td class="${classNames}">${escapeHtml(displayText)}</td>`;
+                }).join('');
 
-                    tbodyHTML += `<td class="${classNames}">${displayCell}</td>`;
-                });
-                tbodyHTML += '</tr>';
-            });
+                return `<tr>${rankCell}${cellsHTML}</tr>`;
+            }).join('');
 
-            if (tbodyHTML === '') {
-                tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="text-center py-20 text-xl text-gray-500">Zatím žádná data pro tuto kategorii...</td></tr>`;
+            if (!tbodyHTML) {
+                tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="text-center py-20 text-xl text-gray-500">Zatím žádná data pro tento filtr...</td></tr>`;
             } else {
                 tbody.innerHTML = tbodyHTML;
             }
         }
 
-        // Uložení nadpisu
         const titleEl = document.getElementById('race-title');
         const savedTitle = localStorage.getItem('raceTitle');
-        if (savedTitle) {
-            titleEl.textContent = savedTitle;
-        }
-        titleEl.addEventListener('blur', function() {
-            localStorage.setItem('raceTitle', this.textContent);
+        if (savedTitle) titleEl.textContent = savedTitle;
+        titleEl.addEventListener('blur', function () {
+            localStorage.setItem('raceTitle', this.textContent.trim());
         });
-        titleEl.addEventListener('keydown', function(e) {
+        titleEl.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 this.blur();
             }
         });
 
-        // Automatické generování dnešního data
         const dateEl = document.getElementById('race-date');
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        dateEl.textContent = new Date().toLocaleDateString('cs-CZ', options);
+        dateEl.textContent = new Date().toLocaleDateString('cs-CZ', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.warn(`Chyba Fullscreenu: ${err.message}`);
+                });
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
 
         fetchResults();
-        setInterval(fetchResults, FETCH_INTERVAL);
+        setInterval(() => fetchResults(false), FETCH_INTERVAL);
         if (isAutoPlay) startAutoPlayTimer();
-// Funkce pro zapnutí/vypnutí Fullscreenu
-function toggleFullScreen() {
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => {
-            console.warn(`Chyba Fullscreenu: ${err.message}`);
-        });
-    } else {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
-    }
-}
     </script>
 </body>
 </html>
