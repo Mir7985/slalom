@@ -1,1049 +1,540 @@
- :<!DOCTYPE html>
-
+<!DOCTYPE html>
 <html lang="cs">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Slalom - Živé Výsledky</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
-
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap');
-
-
-body {
-
-background-color: #0f172a;
-
-color: #f8fafc;
-
-font-family: 'Inter', sans-serif;
-
-margin: 0;
-
-overflow-x: hidden;
-
-}
-
-
-
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-
-
-
-.table-container {
-
-width: 100%;
-
-flex: 1; /* Pružné natažení na zbytek výšky obrazovky */
-
-overflow-y: auto;
-
-overflow-x: auto; /* Povolí vodorovné posouvání na mobilu */
-
--webkit-overflow-scrolling: touch; /* Plynulejší posouvání na iOS */
-
-font-family: 'Roboto Mono', monospace;
-
-}
-
-
-
-table { width: 100%; border-collapse: collapse; }
-
-
-
-thead {
-
-position: sticky;
-
-top: 0;
-
-background-color: #1e293b;
-
-z-index: 10;
-
-box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-
-}
-
-
-
-th {
-
-text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;
-
-color: #94a3b8; padding: 16px; text-align: left; white-space: nowrap;
-
-}
-
-
-
-td {
-
-padding: 16px; border-bottom: 1px solid #334155; font-size: 1.15rem;
-
-}
-
-
-
-tbody tr:nth-child(even) { background-color: #1e293b; }
-
-tbody tr:hover { background-color: #334155; }
-
-
-
-.rank-col { color: #facc15; font-weight: bold; font-size: 1.4rem; text-align: center; }
-
-
-::-webkit-scrollbar { width: 8px; height: 8px; }
-
-::-webkit-scrollbar-track { background: #0f172a; }
-
-::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-
-::-webkit-scrollbar-thumb:hover { background: #64748b; }
-
-
-
-@media (max-width: 768px) {
-
-th { padding: 10px 8px; font-size: 0.75rem; }
-
-td { padding: 10px 8px; font-size: 0.95rem; }
-
-.rank-col { font-size: 1.1rem; }
-
-}
-
-
-
-/* Focus pro editovatelný nadpis */
-
-[contenteditable="true"]:focus {
-
-outline: none;
-
-background-color: rgba(255, 255, 255, 0.1);
-
-border-radius: 0.5rem;
-
-padding: 0 0.5rem;
-
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slalom - Živé Výsledky</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .table-container {
+            width: 100%;
+            flex: 1; /* Pružné natažení na zbytek výšky obrazovky */
+            overflow-y: auto;
+            overflow-x: auto; /* Povolí vodorovné posouvání na mobilu */
+            -webkit-overflow-scrolling: touch; /* Plynulejší posouvání na iOS */
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: #1e293b;
+            z-index: 10;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        th {
+            text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;
+            color: #94a3b8; padding: 16px; text-align: left; white-space: nowrap;
+        }
+
+        td {
+            padding: 16px; border-bottom: 1px solid #334155; font-size: 1.15rem; 
+        }
+
+        tbody tr:nth-child(even) { background-color: #1e293b; }
+        tbody tr:hover { background-color: #334155; }
+
+        .rank-col { color: #facc15; font-weight: bold; font-size: 1.4rem; text-align: center; }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        @media (max-width: 768px) {
+            th { padding: 10px 8px; font-size: 0.75rem; }
+            td { padding: 10px 8px; font-size: 0.95rem; }
+            .rank-col { font-size: 1.1rem; }
+        }
+
+        /* Focus pro editovatelný nadpis */
+        [contenteditable="true"]:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 0 0.5rem;
+        }
+    </style>
 </head>
-
 <body class="flex flex-col h-screen">
 
-
-
-<header class="bg-black/80 p-3 md:p-4 flex flex-col md:flex-row justify-between items-center gap-3 border-b border-slate-800 shrink-0">
-
-<div class="flex flex-col items-center md:items-start">
-
-<h1 id="race-title" contenteditable="true" class="text-xl md:text-3xl font-bold tracking-widest text-white uppercase transition-colors hover:bg-white/10 cursor-text px-2 -ml-2 rounded">Slalom Výsledky</h1>
-
-<div id="race-date" class="text-slate-400 text-xs md:text-sm font-semibold tracking-wide mt-1 ml-1"></div>
-
-</div>
-
-
-<div class="flex flex-wrap justify-center items-center gap-3 md:gap-4">
-
-<button id="autoplay-btn" onclick="toggleAutoPlay()" class="flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white">
-
-<span id="autoplay-icon">⏸</span>
-
-<span id="autoplay-text">AUTO-TV: VYPNUTO</span>
-
+    <header class="bg-black/80 p-3 md:p-4 flex flex-col md:flex-row justify-between items-center gap-3 border-b border-slate-800 shrink-0">
+        <div class="flex flex-col items-center md:items-start">
+            <h1 id="race-title" contenteditable="true" class="text-xl md:text-3xl font-bold tracking-widest text-white uppercase transition-colors hover:bg-white/10 cursor-text px-2 -ml-2 rounded">Slalom Výsledky</h1>
+            <div id="race-date" class="text-slate-400 text-xs md:text-sm font-semibold tracking-wide mt-1 ml-1"></div>
+        </div>
+        
+        <div class="flex flex-wrap justify-center items-center gap-3 md:gap-4">
+            <button id="autoplay-btn" onclick="toggleAutoPlay()" class="flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white">
+    <span id="autoplay-icon">⏸</span>
+    <span id="autoplay-text">AUTO-TV: VYPNUTO</span>
 </button>
+            <button onclick="toggleFullScreen()" class="flex items-center gap-2 bg-slate-800 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white hover:bg-slate-700">
+                <span>⛶</span>
+                <span>FULLSCREEN</span>
+            </button>
+            <span id="last-update" class="text-gray-400 text-xs md:text-sm hidden md:inline">Načítám...</span>
+            
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-slate-700">
+                <div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 animate-pulse" id="status-dot"></div>
+                <span class="text-xs md:text-sm font-bold tracking-wider" id="status-text">LIVE</span>
+            </div>
+        </div>
+    </header>
 
-<button onclick="toggleFullScreen()" class="flex items-center gap-2 bg-slate-800 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white hover:bg-slate-700">
+    <div class="bg-slate-900 border-b border-slate-800 w-full shrink-0 z-10 shadow-md">
+        <!-- Vodorovné scrollování pro dotykové televize/mobily -->
+        <div id="category-tabs" class="flex overflow-x-auto py-3 md:py-4 px-3 md:px-4 gap-2 md:gap-3 items-center w-full scrollbar-hide" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+            <span class="text-slate-500 text-sm italic">Hledám kategorie v datech...</span>
+        </div>
+    </div>
 
-<span>⛶</span>
+    <div class="table-container">
+        <table>
+            <thead id="table-head">
+            </thead>
+            <tbody id="table-body">
+                <tr><td class="text-center py-20 text-xl text-gray-500">Čekám na spojení a první data...</td></tr>
+            </tbody>
+        </table>
+    </div>
 
-<span>FULLSCREEN</span>
+    <script>
+        // === ZDE VLOŽTE SVOJI NOVOU GOOGLE SCRIPT URL ===
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwA_LHsjORNhd9mueGP_H_mp5RHHGK1EMpbs00xy-i3UkfIW_SwABAbUHNxAx3J3g3s/exec'; 
 
-</button>
+        const FETCH_INTERVAL = 10000; 
+        const AUTOPLAY_INTERVAL = 10000; 
+        
+        let allData = [];
+        let headers = [];
+        let categories = [];
+        let currentCategory = 'Vše';
+        let categoryColumnIndex = -1;
+        
+       let isAutoPlay = false;
+        let autoPlayTimer = null;
 
-<span id="last-update" class="text-gray-400 text-xs md:text-sm hidden md:inline">Načítám...</span>
+        async function fetchResults() {
+            if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('http')) {
+                document.getElementById('table-body').innerHTML = `<tr><td colspan="100%" class="text-center py-20 text-red-500 font-bold text-xl">CHYBA: Zadejte prosím URL adresu vašeho Google Apps Scriptu do kódu!</td></tr>`;
+                document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-red-500';
+                document.getElementById('last-update').textContent = 'Chybí URL adresa';
+                document.getElementById('last-update').classList.remove('hidden');
+                return;
+            }
 
+            try {
+                const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getResults`);
+                const data = await response.json();
+                
+                if (data.error) throw new Error(data.error);
+                if (!data || data.length === 0) return;
 
-<div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-slate-700">
+                headers = data[0];
+                allData = data.slice(1).filter(row => row[0] && row[0] !== ''); 
 
-<div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 animate-pulse" id="status-dot"></div>
+                categoryColumnIndex = headers.findIndex(h => {
+                    const hLow = h.toLowerCase().trim();
+                    return hLow === 'kategorie' || hLow === 'kat.' || hLow === 'kat' || hLow === 'category';
+                });
 
-<span class="text-xs md:text-sm font-bold tracking-wider" id="status-text">LIVE</span>
+                if (categoryColumnIndex !== -1) {
+                    // Najdeme indexy sloupců, ve kterých se objevují výsledky (čas, pen, trest, výsledek, celkem, kolo)
+                    const dataColIndices = headers.reduce((acc, h, i) => {
+                        const l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        if (l.includes('cas') || l.includes('pen') || l.includes('trest') || l.includes('vysledek') || l.includes('celkem') || l.includes('kolo')) {
+                            acc.push(i);
+                        }
+                        return acc;
+                    }, []);
 
-</div>
+                    // Vyfiltrujeme kategorie POUZE z těch řádků, kde už je zapsaný nějaký výsledek (není to prázdné a není to pomlčka)
+                    const rawCategories = allData.filter(row => {
+                        return dataColIndices.some(i => {
+                            let val = row[i];
+                            return val !== undefined && val !== null && val.toString().trim() !== '' && val.toString().trim() !== '-';
+                        });
+                    }).map(row => row[categoryColumnIndex]).filter(c => c && c.trim() !== '');
 
-</div>
+                    const uniqueCats = [...new Set(rawCategories)];
+                    
+                    let newCategories = [...uniqueCats];
+                    const baseTypes = ['R2', 'R4', 'R6', 'C1', 'C2', 'K1', 'SUP'];
+                    let virtualCats = [];
+                    
+                    baseTypes.forEach(type => {
+                        const matchingCats = uniqueCats.filter(c => c.toUpperCase().includes(type));
+                        if (matchingCats.length > 1) {
+                            virtualCats.push(`Vše ${type}`);
+                        }
+                    });
+                    
+                    if (virtualCats.length > 0) {
+                        newCategories = [...virtualCats, ...newCategories];
+                    }
 
-</header>
+                    if (JSON.stringify(categories) !== JSON.stringify(newCategories)) {
+                        categories = newCategories;
+                        renderCategoryTabs();
+                        
+                        if (!categories.includes(currentCategory) && categories.length > 0) {
+                            currentCategory = categories[0];
+                        }
+                    }
+                }
 
+                renderTable();
+                
+                const now = new Date();
+                document.getElementById('last-update').textContent = `Akt. ${now.toLocaleTimeString('cs-CZ')}`;
+                const dot = document.getElementById('status-dot');
+                dot.classList.replace('bg-red-500', 'bg-green-500');
+                dot.classList.replace('bg-yellow-500', 'bg-green-500'); 
+                setTimeout(() => dot.classList.replace('bg-green-500', 'bg-red-500'), 1000);
 
+            } catch (error) {
+                console.error("Chyba:", error);
+                document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-yellow-500';
+            }
+        }
 
-<div class="bg-slate-900 border-b border-slate-800 w-full shrink-0 z-10 shadow-md">
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            let html = '';
+            
+            categories.forEach(cat => {
+                const isActive = cat === currentCategory;
+                let activeClasses = '';
+                if (isActive) {
+                    if (cat.startsWith('Vše ')) {
+                        activeClasses = 'bg-amber-600 text-white shadow-md shadow-amber-900/50 scale-105';
+                    } else {
+                        activeClasses = 'bg-blue-600 text-white shadow-md shadow-blue-900/50 scale-105';
+                    }
+                } else {
+                    activeClasses = 'bg-slate-800 text-slate-300 hover:bg-slate-700';
+                }
+                
+                html += `<button onclick="selectCategory('${cat}')" class="px-4 md:px-5 py-1.5 md:py-2 rounded-full whitespace-nowrap font-bold text-xs md:text-sm transition-all duration-300 ${activeClasses}">${cat}</button>`;
+            });
+            
+            container.innerHTML = html;
+        }
 
-<!-- Vodorovné scrollování pro dotykové televize/mobily -->
+        function selectCategory(cat) {
+            currentCategory = cat;
+            renderCategoryTabs();
+            renderTable();
+            
+            // Plynulé vycentrování aktivní kategorie (skvělé pro dotyk)
+            setTimeout(() => {
+                const activeBtn = document.querySelector('#category-tabs button.scale-105');
+                if (activeBtn) {
+                    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+            }, 50);
+        }
 
-<div id="category-tabs" class="flex overflow-x-auto py-3 md:py-4 px-3 md:px-4 gap-2 md:gap-3 items-center w-full scrollbar-hide" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+        function toggleAutoPlay() {
+            isAutoPlay = !isAutoPlay;
+            const btn = document.getElementById('autoplay-btn');
+            const text = document.getElementById('autoplay-text');
+            const icon = document.getElementById('autoplay-icon');
+            
+            if (isAutoPlay) {
+                btn.className = 'flex items-center gap-2 bg-emerald-600/20 text-emerald-400 border border-emerald-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors';
+                text.textContent = 'AUTO-TV: ZAPNUTO';
+                icon.textContent = '▶';
+                startAutoPlayTimer();
+            } else {
+                btn.className = 'flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white';
+                text.textContent = 'AUTO-TV: VYPNUTO';
+                icon.textContent = '⏸';
+                clearInterval(autoPlayTimer);
+            }
+        }
 
-<span class="text-slate-500 text-sm italic">Hledám kategorie v datech...</span>
+        function startAutoPlayTimer() {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = setInterval(() => {
+                if (categories.length > 1) {
+                    let currentIndex = categories.indexOf(currentCategory);
+                    let nextIndex = (currentIndex + 1) % categories.length;
+                    selectCategory(categories[nextIndex]);
+                }
+            }, AUTOPLAY_INTERVAL);
+        }
 
-</div>
+        function renderTable() {
+            const thead = document.getElementById('table-head');
+            const tbody = document.getElementById('table-body');
+            
+            let dataToShow = [...allData]; 
+            if (categoryColumnIndex !== -1) {
+                if (categories.length === 0) {
+                    // Pokud zatím žádná kategorie nemá data, skryjeme všechny závodníky
+                    dataToShow = [];
+                } else if (currentCategory.startsWith('Vše ')) {
+                    
+                    const searchType = currentCategory.replace('Vše ', '');
+                    dataToShow = allData.filter(row => {
+                        const cat = row[categoryColumnIndex];
+                        return cat && cat.toUpperCase().includes(searchType);
+                    });
+                } else if (currentCategory !== 'Vše') {
+                    dataToShow = allData.filter(row => row[categoryColumnIndex] === currentCategory);
+                }
+            }
 
-</div>
+            let cas2Index = headers.findIndex(h => {
+                let l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                return l.includes('cas 2') || l.includes('2. cas') || l.includes('2.cas');
+            });
 
+            let hasRound2 = true; 
+            if (cas2Index !== -1 && dataToShow.length > 0) {
+                hasRound2 = dataToShow.some(row => {
+                    let val = row[cas2Index];
+                    if (val === undefined || val === null) return false;
+                    val = val.toString().trim();
+                    return val !== '' && val !== '-';
+                });
+            }
 
+            const visibleColumns = headers.map((_, colIndex) => {
+                const headerText = headers[colIndex].toLowerCase();
+                const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                
+                if (headerNormalized.includes('poradi')) return false; 
+                
+                if (!hasRound2) {
+                    if (headerNormalized.includes('cas 2') || headerNormalized.includes('pen 2') || headerNormalized.includes('trest 2') || headerNormalized.includes('2.kolo') || headerNormalized.includes('2kolo') || headerNormalized.includes('2. kolo')) {
+                        return false;
+                    }
+                }
 
-<div class="table-container">
+                if (dataToShow.length === 0) return true;
 
-<table>
+                return dataToShow.some(row => {
+                    let val = row[colIndex];
+                    if (val === undefined || val === null) return false;
+                    val = val.toString().trim();
+                    return val !== '' && val !== '-';
+                });
+            });
 
-<thead id="table-head">
+            let lastVisibleIndex = -1;
+            for (let i = headers.length - 1; i >= 0; i--) {
+                if (visibleColumns[i]) {
+                    lastVisibleIndex = i;
+                    break;
+                }
+            }
 
-</thead>
+            let sortIndex = headers.findIndex(h => {
+                let l = h.toLowerCase().trim();
+                return l === 'výsledek' || l === 'vysledek' || l === 'celkem' || l === 'konečný výsledek';
+            });
+            
+            if (sortIndex === -1) {
+                sortIndex = headers.findIndex(h => {
+                    let l = h.toLowerCase().trim();
+                    return (l.includes('výsledek') || l.includes('vysledek') || l.includes('celkem')) && !l.includes('1') && !l.includes('2');
+                });
+            }
 
-<tbody id="table-body">
+            if (sortIndex !== -1) {
+                dataToShow.sort((a, b) => {
+                    let parse = (v) => {
+                        if (!v || v.toString().trim() === '') return Infinity; 
+                        let str = v.toString().toLowerCase();
+                        if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) return Infinity; 
+                        
+                        if (str.includes(':')) {
+                            let parts = str.split(':');
+                            if (parts.length === 2) {
+                                let m = parseFloat(parts[0]) || 0;
+                                let s = parseFloat(parts[1].replace(',', '.')) || 0;
+                                return m * 60 + s;
+                            }
+                        }
+                        let num = parseFloat(str.replace(',', '.'));
+                        return isNaN(num) ? str : num; 
+                    };
 
-<tr><td class="text-center py-20 text-xl text-gray-500">Čekám na spojení a první data...</td></tr>
+                    let pA = parse(a[sortIndex]);
+                    let pB = parse(b[sortIndex]);
 
-</tbody>
+                    if (pA === pB) return 0;
+                    if (pA === Infinity) return 1;
+                    if (pB === Infinity) return -1;
+                    return pA > pB ? 1 : -1;
+                });
+            }
 
-</table>
+            let theadHTML = '<tr><th class="w-12 md:w-16 text-center text-yellow-500 font-bold">POŘ.</th>';
+            headers.forEach((header, index) => {
+                if (!visibleColumns[index]) return; 
+                theadHTML += `<th>${header}</th>`;
+            });
+            theadHTML += '</tr>';
+            thead.innerHTML = theadHTML;
 
-</div>
+            let tbodyHTML = '';
+            let validRank = 1; 
+            
+            dataToShow.forEach((row, rowIndex) => {
+                tbodyHTML += '<tr>';
+                
+                let hasValidResult = true;
+                if (sortIndex !== -1) {
+                    let val = row[sortIndex];
+                    if (!val || val.toString().trim() === '') {
+                        hasValidResult = false;
+                    } else {
+                        let str = val.toString().toLowerCase();
+                        if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) {
+                            hasValidResult = false;
+                        }
+                    }
+                }
 
+                if (hasValidResult) {
+                    tbodyHTML += `<td class="rank-col">${validRank}.</td>`;
+                    validRank++;
+                } else {
+                    tbodyHTML += `<td class="rank-col" style="color: #475569;">-</td>`;
+                }
+                
+                row.forEach((cell, index) => {
+                    if (!visibleColumns[index]) return; 
 
+                    const headerText = headers[index].toLowerCase();
+                    const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                    let classNames = 'whitespace-nowrap '; 
+                    let displayCell = cell !== '' ? cell : '-';
 
-<script>
+                    if (headerNormalized.includes('penalizace') || index === lastVisibleIndex) {
+                        classNames = 'text-[0.85rem] md:text-[0.95rem] leading-relaxed min-w-[260px] sm:min-w-[350px] md:min-w-[450px] xl:min-w-[500px] whitespace-normal ';
+                        
+                        if (typeof displayCell === 'string' && displayCell !== '-') {
+                            
+                            displayCell = displayCell.replace(/([^\s|]+)\s*([➔>\-:])\s*(\d+)\b/g, function(match, p1, p2, p3) {
+                                if (p3 === '50') {
+                                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-red-400 font-black drop-shadow-sm text-base">50</strong></span>`;
+                                } else if (p3 === '5') {
+                                    return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-amber-400 font-black drop-shadow-sm text-base">5</strong></span>`;
+                                } else {
+                                    return `<span class="whitespace-nowrap">${p1} ${p2} ${p3}</span>`;
+                                }
+                            });
 
-// === ZDE VLOŽTE SVOJI NOVOU GOOGLE SCRIPT URL ===
+                            let lines = displayCell.split('\n');
+                            
+                            if (lines.length === 1 && /(1\.\s*kolo|1\.kolo|1\s*kolo)/i.test(displayCell) && /(2\.\s*kolo|2\.kolo|2\s*kolo)/i.test(displayCell)) {
+                                displayCell = displayCell
+                                    .replace(/(1\.\s*kolo|1\.kolo|1\s*kolo)[:\s-]*(.*?)(?=(2\.\s*kolo|2\.kolo|2\s*kolo|$))/gi, '<div class="text-blue-100 mb-2 flex items-start"><span class="bg-blue-900/80 text-blue-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-blue-700/50 mt-0.5 whitespace-nowrap">1. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>')
+                                    .replace(/(2\.\s*kolo|2\.kolo|2\s*kolo)[:\s-]*(.*)/gi, '<div class="text-emerald-100 flex items-start"><span class="bg-emerald-900/80 text-emerald-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-emerald-700/50 mt-0.5 whitespace-nowrap">2. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>');
+                            } else if (lines.length > 1) {
+                                let newDisplayCell = '';
+                                lines.forEach((line, i) => {
+                                    if (line.trim() !== '') {
+                                         let koloText = i === 0 ? "1. kolo" : "2. kolo";
+                                         let koloColor = i === 0 ? "blue" : "emerald";
+                                         let cleanLine = line.replace(/(1\.\s*kolo|2\.\s*kolo|1\.kolo|2\.kolo|1\s*kolo|2\s*kolo)[:\s-]*/gi, '').trim();
+                                         if(cleanLine !== "") {
+                                            newDisplayCell += `<div class="text-${koloColor}-100 mb-2 flex items-start"><span class="bg-${koloColor}-900/80 text-${koloColor}-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-${koloColor}-700/50 mt-0.5 whitespace-nowrap">${koloText}</span> <span class="opacity-90 whitespace-normal leading-relaxed">${cleanLine}</span></div>`;
+                                         }
+                                    }
+                                });
+                                displayCell = newDisplayCell !== '' ? newDisplayCell : displayCell;
+                            } else {
+                                displayCell = `<div class="text-slate-300 whitespace-normal leading-relaxed">${displayCell}</div>`;
+                            }
+                        }
+                   } else {
+                        if (typeof displayCell === 'string' && displayCell.includes('Čeká')) {
+                        classNames += 'text-amber-500 ';
+                    } else if (headerText.includes('st.') || headerText.includes('číslo') || headerText.includes('bib')) {
+                        classNames += 'text-blue-400 font-bold text-center ';
+    
+    // === NOVÁ ČÁST PRO ZMĚNU BARVY POSÁDKY ===
+                } else if (headerText.includes('posádka') || headerText.includes('posadka') || headerText.includes('jméno') || headerText.includes('jmeno')) {
+        // Třída text-orange-400 změní barvu na oranžovou. 
+        // Můžete přepsat na jinou, např. text-cyan-400 (světle modrá), text-pink-400 (růžová) atd.
+                    classNames += 'text-green-400 font-bold tracking-wide '; 
+    // =========================================
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwA_LHsjORNhd9mueGP_H_mp5RHHGK1EMpbs00xy-i3UkfIW_SwABAbUHNxAx3J3g3s/exec';
-
-
-
-const FETCH_INTERVAL = 10000;
-
-const AUTOPLAY_INTERVAL = 10000;
-
-
-let allData = [];
-
-let headers = [];
-
-let categories = [];
-
-let currentCategory = 'Vše';
-
-let categoryColumnIndex = -1;
-
-
-let isAutoPlay = false;
-
-let autoPlayTimer = null;
-
-
-
-async function fetchResults() {
-
-if (!GOOGLE_SCRIPT_URL || !GOOGLE_SCRIPT_URL.startsWith('http')) {
-
-document.getElementById('table-body').innerHTML = `<tr><td colspan="100%" class="text-center py-20 text-red-500 font-bold text-xl">CHYBA: Zadejte prosím URL adresu vašeho Google Apps Scriptu do kódu!</td></tr>`;
-
-document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-red-500';
-
-document.getElementById('last-update').textContent = 'Chybí URL adresa';
-
-document.getElementById('last-update').classList.remove('hidden');
-
-return;
-
+    } else if (index === sortIndex) {
+        classNames += 'text-emerald-400 font-bold text-xl md:text-2xl ';
+    }
 }
 
-
-
-try {
-
-const response = await fetch(`${GOOGLE_SCRIPT_URL}?action=getResults`);
-
-const data = await response.json();
-
-
-if (data.error) throw new Error(data.error);
-
-if (!data || data.length === 0) return;
-
-
-
-headers = data[0];
-
-allData = data.slice(1).filter(row => row[0] && row[0] !== '');
-
-
-
-categoryColumnIndex = headers.findIndex(h => {
-
-const hLow = h.toLowerCase().trim();
-
-return hLow === 'kategorie' || hLow === 'kat.' || hLow === 'kat' || hLow === 'category';
-
-});
-
-
-
-if (categoryColumnIndex !== -1) {
-
-// Najdeme indexy sloupců, ve kterých se objevují výsledky (čas, pen, trest, výsledek, celkem, kolo)
-
-const dataColIndices = headers.reduce((acc, h, i) => {
-
-const l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-if (l.includes('cas') || l.includes('pen') || l.includes('trest') || l.includes('vysledek') || l.includes('celkem') || l.includes('kolo')) {
-
-acc.push(i);
-
-}
-
-return acc;
-
-}, []);
-
-
-
-// Vyfiltrujeme kategorie POUZE z těch řádků, kde už je zapsaný nějaký výsledek (není to prázdné a není to pomlčka)
-
-const rawCategories = allData.filter(row => {
-
-return dataColIndices.some(i => {
-
-let val = row[i];
-
-return val !== undefined && val !== null && val.toString().trim() !== '' && val.toString().trim() !== '-';
-
-});
-
-}).map(row => row[categoryColumnIndex]).filter(c => c && c.trim() !== '');
-
-
-
-const uniqueCats = [...new Set(rawCategories)];
-
-
-let newCategories = [...uniqueCats];
-
-const baseTypes = ['R2', 'R4', 'R6', 'C1', 'C2', 'K1', 'SUP'];
-
-let virtualCats = [];
-
-
-baseTypes.forEach(type => {
-
-const matchingCats = uniqueCats.filter(c => c.toUpperCase().includes(type));
-
-if (matchingCats.length > 1) {
-
-virtualCats.push(`Vše ${type}`);
-
-}
-
-});
-
-
-if (virtualCats.length > 0) {
-
-newCategories = [...virtualCats, ...newCategories];
-
-}
-
-
-
-if (JSON.stringify(categories) !== JSON.stringify(newCategories)) {
-
-categories = newCategories;
-
-renderCategoryTabs();
-
-
-if (!categories.includes(currentCategory) && categories.length > 0) {
-
-currentCategory = categories[0];
-
-}
-
-}
-
-}
-
-
-
-renderTable();
-
-
-const now = new Date();
-
-document.getElementById('last-update').textContent = `Akt. ${now.toLocaleTimeString('cs-CZ')}`;
-
-const dot = document.getElementById('status-dot');
-
-dot.classList.replace('bg-red-500', 'bg-green-500');
-
-dot.classList.replace('bg-yellow-500', 'bg-green-500');
-
-setTimeout(() => dot.classList.replace('bg-green-500', 'bg-red-500'), 1000);
-
-
-
-} catch (error) {
-
-console.error("Chyba:", error);
-
-document.getElementById('status-dot').className = 'w-3 h-3 rounded-full bg-yellow-500';
-
-}
-
-}
-
-
-
-function renderCategoryTabs() {
-
-const container = document.getElementById('category-tabs');
-
-let html = '';
-
-
-categories.forEach(cat => {
-
-const isActive = cat === currentCategory;
-
-let activeClasses = '';
-
-if (isActive) {
-
-if (cat.startsWith('Vše ')) {
-
-activeClasses = 'bg-amber-600 text-white shadow-md shadow-amber-900/50 scale-105';
-
-} else {
-
-activeClasses = 'bg-blue-600 text-white shadow-md shadow-blue-900/50 scale-105';
-
-}
-
-} else {
-
-activeClasses = 'bg-slate-800 text-slate-300 hover:bg-slate-700';
-
-}
-
-
-html += `<button onclick="selectCategory('${cat}')" class="px-4 md:px-5 py-1.5 md:py-2 rounded-full whitespace-nowrap font-bold text-xs md:text-sm transition-all duration-300 ${activeClasses}">${cat}</button>`;
-
-});
-
-
-container.innerHTML = html;
-
-}
-
-
-
-function selectCategory(cat) {
-
-currentCategory = cat;
-
-renderCategoryTabs();
-
-renderTable();
-
-
-// Plynulé vycentrování aktivní kategorie (skvělé pro dotyk)
-
-setTimeout(() => {
-
-const activeBtn = document.querySelector('#category-tabs button.scale-105');
-
-if (activeBtn) {
-
-activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-
-}
-
-}, 50);
-
-}
-
-
-
-function toggleAutoPlay() {
-
-isAutoPlay = !isAutoPlay;
-
-const btn = document.getElementById('autoplay-btn');
-
-const text = document.getElementById('autoplay-text');
-
-const icon = document.getElementById('autoplay-icon');
-
-
-if (isAutoPlay) {
-
-btn.className = 'flex items-center gap-2 bg-emerald-600/20 text-emerald-400 border border-emerald-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors';
-
-text.textContent = 'AUTO-TV: ZAPNUTO';
-
-icon.textContent = '▶';
-
-startAutoPlayTimer();
-
-} else {
-
-btn.className = 'flex items-center gap-2 bg-slate-700 text-slate-400 border border-slate-600 px-3 py-1.5 rounded-full text-xs md:text-sm font-bold transition-colors hover:text-white';
-
-text.textContent = 'AUTO-TV: VYPNUTO';
-
-icon.textContent = '⏸';
-
-clearInterval(autoPlayTimer);
-
-}
-
-}
-
-
-
-function startAutoPlayTimer() {
-
-clearInterval(autoPlayTimer);
-
-autoPlayTimer = setInterval(() => {
-
-if (categories.length > 1) {
-
-let currentIndex = categories.indexOf(currentCategory);
-
-let nextIndex = (currentIndex + 1) % categories.length;
-
-selectCategory(categories[nextIndex]);
-
-}
-
-}, AUTOPLAY_INTERVAL);
-
-}
-
-
-
-function renderTable() {
-
-const thead = document.getElementById('table-head');
-
-const tbody = document.getElementById('table-body');
-
-
-let dataToShow = [...allData];
-
-if (categoryColumnIndex !== -1) {
-
-if (categories.length === 0) {
-
-// Pokud zatím žádná kategorie nemá data, skryjeme všechny závodníky
-
-dataToShow = [];
-
-} else if (currentCategory.startsWith('Vše ')) {
-
-
-const searchType = currentCategory.replace('Vše ', '');
-
-dataToShow = allData.filter(row => {
-
-const cat = row[categoryColumnIndex];
-
-return cat && cat.toUpperCase().includes(searchType);
-
-});
-
-} else if (currentCategory !== 'Vše') {
-
-dataToShow = allData.filter(row => row[categoryColumnIndex] === currentCategory);
-
-}
-
-}
-
-
-
-let cas2Index = headers.findIndex(h => {
-
-let l = h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-return l.includes('cas 2') || l.includes('2. cas') || l.includes('2.cas');
-
-});
-
-
-
-let hasRound2 = true;
-
-if (cas2Index !== -1 && dataToShow.length > 0) {
-
-hasRound2 = dataToShow.some(row => {
-
-let val = row[cas2Index];
-
-if (val === undefined || val === null) return false;
-
-val = val.toString().trim();
-
-return val !== '' && val !== '-';
-
-});
-
-}
-
-
-
-const visibleColumns = headers.map((_, colIndex) => {
-
-const headerText = headers[colIndex].toLowerCase();
-
-const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-
-if (headerNormalized.includes('poradi')) return false;
-
-
-if (!hasRound2) {
-
-if (headerNormalized.includes('cas 2') || headerNormalized.includes('pen 2') || headerNormalized.includes('trest 2') || headerNormalized.includes('2.kolo') || headerNormalized.includes('2kolo') || headerNormalized.includes('2. kolo')) {
-
-return false;
-
-}
-
-}
-
-
-
-if (dataToShow.length === 0) return true;
-
-
-
-return dataToShow.some(row => {
-
-let val = row[colIndex];
-
-if (val === undefined || val === null) return false;
-
-val = val.toString().trim();
-
-return val !== '' && val !== '-';
-
-});
-
-});
-
-
-
-let lastVisibleIndex = -1;
-
-for (let i = headers.length - 1; i >= 0; i--) {
-
-if (visibleColumns[i]) {
-
-lastVisibleIndex = i;
-
-break;
-
-}
-
-}
-
-
-
-let sortIndex = headers.findIndex(h => {
-
-let l = h.toLowerCase().trim();
-
-return l === 'výsledek' || l === 'vysledek' || l === 'celkem' || l === 'konečný výsledek';
-
-});
-
-
-if (sortIndex === -1) {
-
-sortIndex = headers.findIndex(h => {
-
-let l = h.toLowerCase().trim();
-
-return (l.includes('výsledek') || l.includes('vysledek') || l.includes('celkem')) && !l.includes('1') && !l.includes('2');
-
-});
-
-}
-
-
-
-if (sortIndex !== -1) {
-
-dataToShow.sort((a, b) => {
-
-let parse = (v) => {
-
-if (!v || v.toString().trim() === '') return Infinity;
-
-let str = v.toString().toLowerCase();
-
-if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) return Infinity;
-
-
-if (str.includes(':')) {
-
-let parts = str.split(':');
-
-if (parts.length === 2) {
-
-let m = parseFloat(parts[0]) || 0;
-
-let s = parseFloat(parts[1].replace(',', '.')) || 0;
-
-return m * 60 + s;
-
-}
-
-}
-
-let num = parseFloat(str.replace(',', '.'));
-
-return isNaN(num) ? str : num;
-
-};
-
-
-
-let pA = parse(a[sortIndex]);
-
-let pB = parse(b[sortIndex]);
-
-
-
-if (pA === pB) return 0;
-
-if (pA === Infinity) return 1;
-
-if (pB === Infinity) return -1;
-
-return pA > pB ? 1 : -1;
-
-});
-
-}
-
-
-
-let theadHTML = '<tr><th class="w-12 md:w-16 text-center text-yellow-500 font-bold">POŘ.</th>';
-
-headers.forEach((header, index) => {
-
-if (!visibleColumns[index]) return;
-
-theadHTML += `<th>${header}</th>`;
-
-});
-
-theadHTML += '</tr>';
-
-thead.innerHTML = theadHTML;
-
-
-
-let tbodyHTML = '';
-
-let validRank = 1;
-
-
-dataToShow.forEach((row, rowIndex) => {
-
-tbodyHTML += '<tr>';
-
-
-let hasValidResult = true;
-
-if (sortIndex !== -1) {
-
-let val = row[sortIndex];
-
-if (!val || val.toString().trim() === '') {
-
-hasValidResult = false;
-
-} else {
-
-let str = val.toString().toLowerCase();
-
-if (str.includes('čeká') || str.includes('dnf') || str.includes('dns') || str.includes('dsq')) {
-
-hasValidResult = false;
-
-}
-
-}
-
-}
-
-
-
-if (hasValidResult) {
-
-tbodyHTML += `<td class="rank-col">${validRank}.</td>`;
-
-validRank++;
-
-} else {
-
-tbodyHTML += `<td class="rank-col" style="color: #475569;">-</td>`;
-
-}
-
-
-row.forEach((cell, index) => {
-
-if (!visibleColumns[index]) return;
-
-
-
-const headerText = headers[index].toLowerCase();
-
-const headerNormalized = headerText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-let classNames = 'whitespace-nowrap ';
-
-let displayCell = cell !== '' ? cell : '-';
-
-
-
-if (headerNormalized.includes('penalizace') || index === lastVisibleIndex) {
-
-classNames = 'text-[0.85rem] md:text-[0.95rem] leading-relaxed min-w-[260px] sm:min-w-[350px] md:min-w-[450px] xl:min-w-[500px] whitespace-normal ';
-
-
-if (typeof displayCell === 'string' && displayCell !== '-') {
-
-
-displayCell = displayCell.replace(/([^\s|]+)\s*([➔>\-:])\s*(\d+)\b/g, function(match, p1, p2, p3) {
-
-if (p3 === '50') {
-
-return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-red-400 font-black drop-shadow-sm text-base">50</strong></span>`;
-
-} else if (p3 === '5') {
-
-return `<span class="whitespace-nowrap">${p1} ${p2} <strong class="text-amber-400 font-black drop-shadow-sm text-base">5</strong></span>`;
-
-} else {
-
-return `<span class="whitespace-nowrap">${p1} ${p2} ${p3}</span>`;
-
-}
-
-});
-
-
-
-let lines = displayCell.split('\n');
-
-
-if (lines.length === 1 && /(1\.\s*kolo|1\.kolo|1\s*kolo)/i.test(displayCell) && /(2\.\s*kolo|2\.kolo|2\s*kolo)/i.test(displayCell)) {
-
-displayCell = displayCell
-
-.replace(/(1\.\s*kolo|1\.kolo|1\s*kolo)[:\s-]*(.*?)(?=(2\.\s*kolo|2\.kolo|2\s*kolo|$))/gi, '<div class="text-blue-100 mb-2 flex items-start"><span class="bg-blue-900/80 text-blue-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-blue-700/50 mt-0.5 whitespace-nowrap">1. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>')
-
-.replace(/(2\.\s*kolo|2\.kolo|2\s*kolo)[:\s-]*(.*)/gi, '<div class="text-emerald-100 flex items-start"><span class="bg-emerald-900/80 text-emerald-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-emerald-700/50 mt-0.5 whitespace-nowrap">2. kolo</span> <span class="opacity-90 whitespace-normal leading-relaxed">$2</span></div>');
-
-} else if (lines.length > 1) {
-
-let newDisplayCell = '';
-
-lines.forEach((line, i) => {
-
-if (line.trim() !== '') {
-
-let koloText = i === 0 ? "1. kolo" : "2. kolo";
-
-let koloColor = i === 0 ? "blue" : "emerald";
-
-let cleanLine = line.replace(/(1\.\s*kolo|2\.\s*kolo|1\.kolo|2\.kolo|1\s*kolo|2\s*kolo)[:\s-]*/gi, '').trim();
-
-if(cleanLine !== "") {
-
-newDisplayCell += `<div class="text-${koloColor}-100 mb-2 flex items-start"><span class="bg-${koloColor}-900/80 text-${koloColor}-200 px-2 py-0.5 md:px-2.5 rounded-md text-[0.65rem] md:text-xs font-bold uppercase tracking-wider mr-2 md:mr-3 shadow-sm border border-${koloColor}-700/50 mt-0.5 whitespace-nowrap">${koloText}</span> <span class="opacity-90 whitespace-normal leading-relaxed">${cleanLine}</span></div>`;
-
-}
-
-}
-
-});
-
-displayCell = newDisplayCell !== '' ? newDisplayCell : displayCell;
-
-} else {
-
-displayCell = `<div class="text-slate-300 whitespace-normal leading-relaxed">${displayCell}</div>`;
-
-}
-
-}
-
-} else {
-
-if (typeof displayCell === 'string' && displayCell.includes('Čeká')) {
-
-classNames += 'text-amber-500 ';
-
-} else if (headerText.includes('st.') || headerText.includes('číslo') || headerText.includes('bib')) {
-
-classNames += 'text-blue-400 font-bold text-center ';
-
-
-// === NOVÁ ČÁST PRO ZMĚNU BARVY POSÁDKY ===
-
-} else if (headerText.includes('posádka') || headerText.includes('posadka') || headerText.includes('jméno') || headerText.includes('jmeno')) {
-
-// Třída text-orange-400 změní barvu na oranžovou.
-
-// Můžete přepsat na jinou, např. text-cyan-400 (světle modrá), text-pink-400 (růžová) atd.
-
-classNames += 'text-green-400 font-bold tracking-wide ';
-
-// =========================================
-
-
-
-} else if (index === sortIndex) {
-
-classNames += 'text-emerald-400 font-bold text-xl md:text-2xl ';
-
-}
-
-}
-
-
-
-tbodyHTML += `<td class="${classNames}">${displayCell}</td>`;
-
-});
-
-tbodyHTML += '</tr>';
-
-});
-
-
-
-if (tbodyHTML === '') {
-
-tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="text-center py-20 text-xl text-gray-500">Zatím žádná data pro tuto kategorii...</td></tr>`;
-
-} else {
-
-tbody.innerHTML = tbodyHTML;
-
-}
-
-}
-
-
-
-// Uložení nadpisu
-
-const titleEl = document.getElementById('race-title');
-
-const savedTitle = localStorage.getItem('raceTitle');
-
-if (savedTitle) {
-
-titleEl.textContent = savedTitle;
-
-}
-
-titleEl.addEventListener('blur', function() {
-
-localStorage.setItem('raceTitle', this.textContent);
-
-});
-
-titleEl.addEventListener('keydown', function(e) {
-
-if (e.key === 'Enter') {
-
-e.preventDefault();
-
-this.blur();
-
-}
-
-});
-
-
-
-// Automatické generování dnešního data
-
-const dateEl = document.getElementById('race-date');
-
-const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-
-dateEl.textContent = new Date().toLocaleDateString('cs-CZ', options);
-
-
-
-fetchResults();
-
-setInterval(fetchResults, FETCH_INTERVAL);
-
-if (isAutoPlay) startAutoPlayTimer();
-
+                    tbodyHTML += `<td class="${classNames}">${displayCell}</td>`;
+                });
+                tbodyHTML += '</tr>';
+            });
+
+            if (tbodyHTML === '') {
+                tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="text-center py-20 text-xl text-gray-500">Zatím žádná data pro tuto kategorii...</td></tr>`;
+            } else {
+                tbody.innerHTML = tbodyHTML;
+            }
+        }
+
+        // Uložení nadpisu
+        const titleEl = document.getElementById('race-title');
+        const savedTitle = localStorage.getItem('raceTitle');
+        if (savedTitle) {
+            titleEl.textContent = savedTitle;
+        }
+        titleEl.addEventListener('blur', function() {
+            localStorage.setItem('raceTitle', this.textContent);
+        });
+        titleEl.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+            }
+        });
+
+        // Automatické generování dnešního data
+        const dateEl = document.getElementById('race-date');
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        dateEl.textContent = new Date().toLocaleDateString('cs-CZ', options);
+
+        fetchResults();
+        setInterval(fetchResults, FETCH_INTERVAL);
+        if (isAutoPlay) startAutoPlayTimer();
 // Funkce pro zapnutí/vypnutí Fullscreenu
-
 function toggleFullScreen() {
-
-if (!document.fullscreenElement) {
-
-document.documentElement.requestFullscreen().catch(err => {
-
-console.warn(`Chyba Fullscreenu: ${err.message}`);
-
-});
-
-} else {
-
-if (document.exitFullscreen) {
-
-document.exitFullscreen();
-
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.warn(`Chyba Fullscreenu: ${err.message}`);
+        });
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
 }
-
-}
-
-}
-
-</script>
-
+    </script>
 </body>
-
 </html>
